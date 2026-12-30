@@ -1,0 +1,105 @@
+// ============================================================================
+// AnalystPulse: Power BI DAX Measures Library (Data Analyst Job Market)
+// ============================================================================
+
+// --- [01. Hiring Volume & Compensation] ---
+
+Total Job Postings =
+DISTINCTCOUNT(fact_job_postings[job_id])
+
+Hiring Companies =
+DISTINCTCOUNT(fact_job_postings[company_id])
+
+Average Mid Salary (USD) =
+AVERAGE(fact_job_postings[salary_mid_usd])
+
+Median Mid Salary (USD) =
+MEDIAN(fact_job_postings[salary_mid_usd])
+
+Average Salary Min =
+AVERAGE(fact_job_postings[salary_min_usd])
+
+Average Salary Max =
+AVERAGE(fact_job_postings[salary_max_usd])
+
+Average Applicants per Role =
+AVERAGE(fact_job_postings[applicants_count])
+
+
+// --- [02. Remote & Work Mode Analytics] ---
+
+Remote Postings =
+CALCULATE(
+    [Total Job Postings],
+    fact_job_postings[work_mode] = "Remote"
+)
+
+Remote Share % =
+DIVIDE([Remote Postings], [Total Job Postings], 0)
+
+Remote Avg Salary =
+CALCULATE(
+    [Average Mid Salary (USD)],
+    fact_job_postings[work_mode] = "Remote"
+)
+
+Onsite Avg Salary =
+CALCULATE(
+    [Average Mid Salary (USD)],
+    fact_job_postings[work_mode] = "Onsite"
+)
+
+Remote Salary Premium % =
+DIVIDE([Remote Avg Salary] - [Onsite Avg Salary], [Onsite Avg Salary], 0)
+
+
+// --- [03. Skill Penetration & Stack Uplift] ---
+
+Skill Demand % =
+DIVIDE(
+    DISTINCTCOUNT(bridge_job_skills[job_id]),
+    CALCULATE([Total Job Postings], ALL(dim_skills)),
+    0
+)
+
+Python + SQL + Power BI Jobs =
+COUNTROWS(
+    FILTER(
+        VALUES(fact_job_postings[job_id]),
+        CALCULATE(
+            DISTINCTCOUNT(bridge_job_skills[skill_id]),
+            dim_skills[skill_name] IN {"Python", "SQL", "Power BI"}
+        ) = 3
+    )
+)
+
+Core Stack Penetration % =
+DIVIDE([Python + SQL + Power BI Jobs], [Total Job Postings], 0)
+
+
+// --- [04. Cost-of-Living & Time Intelligence] ---
+
+COL Adjusted Salary =
+AVERAGEX(
+    fact_job_postings,
+    DIVIDE(
+        fact_job_postings[salary_mid_usd],
+        RELATED(dim_locations[cost_index]),
+        0
+    )
+)
+
+Postings PM =
+CALCULATE(
+    [Total Job Postings],
+    DATEADD(dim_date[date_key], -1, MONTH)
+)
+
+Postings MoM % =
+DIVIDE([Total Job Postings] - [Postings PM], [Postings PM], BLANK())
+
+Rolling 3M Postings Avg =
+AVERAGEX(
+    DATESINPERIOD(dim_date[date_key], LASTDATE(dim_date[date_key]), -3, MONTH),
+    [Total Job Postings]
+)

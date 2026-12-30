@@ -1,0 +1,27 @@
+{
+  "name": "AnalystPulse BI Theme",
+  "dataColors": [
+    "#0F766E",
+    "#2563EB",
+    "#F59E0B",
+    "#6366F1",
+    "#10B981",
+    "#EF4444",
+    "#0284C7",
+    "#64748B"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#0F766E",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" } }, "radius": 8 }]
+      }
+    }
+  }
+}

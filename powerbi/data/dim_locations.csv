@@ -1,0 +1,17 @@
+location_id,city,country,region,cost_index
+LOC-01,New York,United States,North America,1.32
+LOC-02,San Francisco,United States,North America,1.42
+LOC-03,Austin,United States,North America,1.06
+LOC-04,Chicago,United States,North America,1.08
+LOC-05,Seattle,United States,North America,1.24
+LOC-06,Toronto,Canada,North America,1.05
+LOC-07,London,United Kingdom,Europe,1.22
+LOC-08,Berlin,Germany,Europe,0.96
+LOC-09,Amsterdam,Netherlands,Europe,1.08
+LOC-10,Dublin,Ireland,Europe,1.12
+LOC-11,Bengaluru,India,Asia-Pacific,0.42
+LOC-12,Hyderabad,India,Asia-Pacific,0.39
+LOC-13,Mumbai,India,Asia-Pacific,0.45
+LOC-14,Singapore,Singapore,Asia-Pacific,1.18
+LOC-15,Sydney,Australia,Asia-Pacific,1.14
+LOC-16,Remote Hub,Global,Global Remote,1.0

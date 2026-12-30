@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnalystPulse — Data Analyst Market Intelligence &amp; Analytics Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">AP</div>
+        <div>
+          <h1>AnalystPulse</h1>
+          <p class="brand-sub">Data Analyst Market Intelligence, Salary ML &amp; SQL/BI Studio</p>
+        </div>
+      </div>
+      <nav class="tabs" id="main-tabs">
+        <button class="tab-btn active" data-tab="market">Market Dashboard</button>
+        <button class="tab-btn" data-tab="estimator">Python Salary Estimator</button>
+        <button class="tab-btn" data-tab="csvstudio">Self-Service CSV Studio</button>
+        <button class="tab-btn" data-tab="sql">SQL Explorer</button>
+        <button class="tab-btn" data-tab="powerbi">Power BI &amp; DAX</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: MARKET INTELLIGENCE DASHBOARD -->
+    <section id="tab-market" class="tab-panel active">
+      <div class="banner">
+        <div>
+          <span class="pill">Python ETL • SQLite Star Schema • Power BI</span>
+          <h2>Data Analyst Hiring, Skill Demand &amp; Compensation Explorer</h2>
+          <p>Live warehouse tracking 12,000+ Data Analyst, BI Analyst, Product Analyst &amp; Analytics Engineer roles across global markets.</p>
+        </div>
+        <div class="banner-badges" id="dq-banner-badge"></div>
+      </div>
+
+      <div class="filter-bar card mt-16">
+        <div class="filter-group">
+          <label for="f-year">Year</label>
+          <select id="f-year"><option value="All">All Years</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-role">Role Family</label>
+          <select id="f-role"><option value="All">All Roles</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-seniority">Seniority</label>
+          <select id="f-seniority"><option value="All">All Levels</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-mode">Work Mode</label>
+          <select id="f-mode"><option value="All">All Modes</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="f-region">Region</label>
+          <select id="f-region"><option value="All">All Regions</option></select>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="reset-filters-btn">Reset</button>
+      </div>
+
+      <div class="kpi-grid mt-16" id="market-kpis"></div>
+
+      <div class="grid-2-1 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Hiring Volume &amp; 3-Month Rolling Average</h3>
+            <span class="muted">SQL Window Function (`ROWS BETWEEN 2 PRECEDING`)</span>
+          </div>
+          <div id="monthly-chart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Skill Demand % &amp; Avg Pay</h3>
+            <span class="muted">Across filtered postings</span>
+          </div>
+          <div id="skills-bars" class="bars-list"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <h3>Role × Seniority Compensation Ladder (USD)</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="roles-table">
+              <thead>
+                <tr>
+                  <th>Role Family</th>
+                  <th>Seniority</th>
+                  <th>Postings</th>
+                  <th>Min Avg</th>
+                  <th>Mid Avg</th>
+                  <th>Max Avg</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Cities (Cost-of-Living Adjusted Salary)</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="cities-table">
+              <thead>
+                <tr>
+                  <th>City</th>
+                  <th>Region</th>
+                  <th>Postings</th>
+                  <th>Avg Salary</th>
+                  <th>COL Index</th>
+                  <th>Adjusted Pay</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <h3>Industry Hiring Share &amp; Remote Availability</h3>
+        </div>
+        <div class="industry-grid" id="industry-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PYTHON SALARY & SKILL ESTIMATOR -->
+    <section id="tab-estimator" class="tab-panel">
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Configure Your Analyst Profile</h3>
+            <span class="pill-soft">NumPy OLS Model</span>
+          </div>
+          <div class="form-stack">
+            <div class="filter-group">
+              <label for="est-role">Target Role</label>
+              <select id="est-role">
+                <option value="Data Analyst">Data Analyst</option>
+                <option value="BI Analyst">BI Analyst</option>
+                <option value="Product Analyst">Product Analyst</option>
+                <option value="Analytics Engineer">Analytics Engineer</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="est-seniority">Experience Level</label>
+              <select id="est-seniority">
+                <option value="Entry">Entry (0-2 yrs)</option>
+                <option value="Mid" selected>Mid (2-5 yrs)</option>
+                <option value="Senior">Senior (5-8 yrs)</option>
+                <option value="Lead">Lead (8+ yrs)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="est-mode">Work Mode</label>
+              <select id="est-mode">
+                <option value="Remote" selected>Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Onsite">Onsite</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="est-region">Market Region</label>
+              <select id="est-region">
+                <option value="North America" selected>North America</option>
+                <option value="Europe">Europe</option>
+                <option value="Asia-Pacific">Asia-Pacific</option>
+                <option value="Global Remote">Global Remote</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Select Your Technical Skills</label>
+              <div id="est-skills-chips" class="chips-wrap"></div>
+            </div>
+            <button class="btn btn-primary" id="run-estimate-btn">Calculate Salary Estimate</button>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card est-result-card">
+            <div class="card-header">
+              <h3>Estimated Annual Compensation (USD)</h3>
+              <span class="muted" id="est-model-meta">Model R²: —</span>
+            </div>
+            <div class="est-big-num" id="est-salary-val">$—</div>
+            <p class="muted" id="est-band-val">Expected Range: —</p>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header">
+                <h3>Your Selected Skill Impact</h3>
+              </div>
+              <div id="est-contrib-list" class="bars-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Top Skills to Add for Salary Uplift</h3>
+              </div>
+              <div id="est-uplift-list" class="bars-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SELF-SERVICE CSV STUDIO -->
+    <section id="tab-csvstudio" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Self-Service Data Analyst Studio (Python Cleaning + SQL + Auto-DAX)</h3>
+            <p class="muted">Upload any CSV file (or load a sample dataset) to run Python EDA, clean duplicates/whitespace, query it with SQL, and generate Power BI DAX.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" id="load-sample-jobs-btn">Load Sample Jobs CSV</button>
+            <button class="btn btn-secondary btn-sm" id="load-sample-loc-btn">Load Sample Cities CSV</button>
+          </div>
+        </div>
+        <div class="upload-bar mt-8">
+          <input type="file" id="csv-file-input" accept=".csv" />
+          <button class="btn btn-primary btn-sm" id="analyze-csv-btn">Analyze with Python</button>
+          <a class="btn btn-outline btn-sm hidden" id="download-cleaned-csv-btn" href="/api/csv/download-cleaned">Download Cleaned CSV</a>
+        </div>
+        <div id="csv-error" class="alert-error hidden"></div>
+      </div>
+
+      <div id="csv-results-area" class="hidden">
+        <div class="kpi-grid mt-16" id="csv-kpis"></div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-header"><h3>Column Profile &amp; Data Quality</h3></div>
+            <div class="table-wrap">
+              <table class="data-table" id="csv-profile-table">
+                <thead>
+                  <tr>
+                    <th>Column</th>
+                    <th>Kind</th>
+                    <th>Nulls</th>
+                    <th>Unique</th>
+                    <th>Summary (Mean / Min–Max / Top)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Auto-Generated Power BI DAX Measures</h3>
+              <button class="btn btn-sm btn-secondary" onclick="copyText('csv-dax-out', this)">Copy DAX</button>
+            </div>
+            <pre class="code-block" id="csv-dax-out"></pre>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>Query Your Uploaded CSV with SQL (<code>uploaded_data</code>)</h3>
+            <button class="btn btn-primary btn-sm" id="run-csv-sql-btn">Run SQL on CSV</button>
+          </div>
+          <textarea id="csv-sql-editor" class="sql-editor" rows="5" spellcheck="false"></textarea>
+          <div id="csv-sql-error" class="alert-error hidden"></div>
+          <div class="table-wrap mt-12">
+            <table class="data-table" id="csv-sql-results">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SQL EXPLORER -->
+    <section id="tab-sql" class="tab-panel">
+      <div class="sql-layout">
+        <aside class="card sql-sidebar">
+          <h3>Saved Market SQL Queries</h3>
+          <div id="sql-presets-list" class="preset-list"></div>
+          <h3 class="mt-16">Star Schema Tables &amp; Views</h3>
+          <div id="sql-schema-list" class="schema-list"></div>
+        </aside>
+
+        <div class="sql-main">
+          <div class="card">
+            <div class="card-header">
+              <h3>Read-Only SQLite Workbench</h3>
+              <div class="btn-row">
+                <span class="muted">Ctrl+Enter to execute</span>
+                <button class="btn btn-primary btn-sm" id="run-sql-btn">Run Query</button>
+              </div>
+            </div>
+            <textarea id="sql-editor" class="sql-editor" rows="8" spellcheck="false"></textarea>
+            <div id="sql-error-box" class="alert-error hidden"></div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h3>Results <span class="muted" id="sql-result-stats"></span></h3>
+              <button class="btn btn-sm btn-secondary" id="export-sql-csv-btn">Download CSV</button>
+            </div>
+            <div class="table-wrap sql-results-wrap">
+              <table class="data-table" id="sql-results-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: POWER BI & DAX -->
+    <section id="tab-powerbi" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Power BI Desktop Star Schema &amp; Semantic Layer</h3>
+            <p class="muted">Load the cleaned Star Schema directly into Power BI Desktop with pre-built DAX measures, Power Query M, and theme JSON.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href="/api/download/powerbi-excel">Download Star Schema (.xlsx)</a>
+            <a class="btn btn-secondary btn-sm" href="/api/download/powerbi-dax">Download DAX (.dax)</a>
+            <a class="btn btn-outline btn-sm" href="/api/download/powerbi-theme">Download Theme (.json)</a>
+          </div>
+        </div>
+        <div id="pbi-schema-grid" class="schema-cards-grid mt-12"></div>
+        <div class="mt-16">
+          <h4>Star Schema Relationships</h4>
+          <div class="table-wrap mt-8">
+            <table class="data-table" id="pbi-rel-table">
+              <thead>
+                <tr>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Cardinality</th>
+                  <th>Cross-Filter</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <h3>DAX Measures Library</h3>
+            <button class="btn btn-sm btn-secondary" onclick="copyText('pbi-dax-code', this)">Copy DAX</button>
+          </div>
+          <pre class="code-block" id="pbi-dax-code"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Power Query M Script</h3>
+            <button class="btn btn-sm btn-secondary" onclick="copyText('pbi-m-code', this)">Copy M Script</button>
+          </div>
+          <pre class="code-block" id="pbi-m-code"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

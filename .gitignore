@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Generated raw/warehouse binaries (auto-rebuilt by `python run_all.py`)
+data/raw/
+data/warehouse/
+data/processed/*.csv
+
+# Keep audit & model artifacts + Power BI deliverables
+!data/processed/dq_report.json
+!data/processed/salary_model.json

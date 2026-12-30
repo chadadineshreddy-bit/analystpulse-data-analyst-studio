@@ -1,0 +1,13 @@
+skill_id,skill_name,skill_category
+SK-01,SQL,Database
+SK-02,Python,Language
+SK-03,Power BI,BI & Viz
+SK-04,Excel,Core
+SK-05,Tableau,BI & Viz
+SK-06,Statistics & A/B Testing,Core
+SK-07,Snowflake,Database
+SK-08,ETL / Airflow,Cloud & ETL
+SK-09,dbt,Cloud & ETL
+SK-10,Azure / AWS,Cloud & ETL
+SK-11,Looker,BI & Viz
+SK-12,R,Language

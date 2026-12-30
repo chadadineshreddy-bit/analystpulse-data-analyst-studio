@@ -1,0 +1,31 @@
+{
+  "status": "PASSED",
+  "foreign_key_violations": 0,
+  "tables": {
+    "dim_date": {
+      "clean_rows": 730
+    },
+    "dim_locations": {
+      "clean_rows": 16
+    },
+    "dim_companies": {
+      "clean_rows": 120
+    },
+    "dim_skills": {
+      "clean_rows": 12
+    },
+    "fact_job_postings": {
+      "raw_rows": 12045,
+      "clean_rows": 12000,
+      "duplicates_removed": 45,
+      "work_modes_standardized": 89,
+      "inverted_salaries_fixed": 18,
+      "missing_salaries_imputed": 119
+    },
+    "bridge_job_skills": {
+      "raw_rows": 57161,
+      "clean_rows": 57161
+    }
+  },
+  "total_issues_remediated": 271
+}

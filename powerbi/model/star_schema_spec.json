@@ -1,0 +1,48 @@
+{
+  "model_name": "AnalystPulse Job Market Star Schema",
+  "tables": [
+    {
+      "name": "fact_job_postings",
+      "role": "Fact Table",
+      "primary_key": "job_id",
+      "columns": ["job_id", "job_title", "role_family", "seniority_level", "work_mode", "employment_type", "posted_date", "location_id", "company_id", "salary_min_usd", "salary_max_usd", "salary_mid_usd", "applicants_count"]
+    },
+    {
+      "name": "bridge_job_skills",
+      "role": "Many-to-Many Bridge",
+      "primary_key": "job_id + skill_id",
+      "columns": ["job_id", "skill_id"]
+    },
+    {
+      "name": "dim_skills",
+      "role": "Dimension",
+      "primary_key": "skill_id",
+      "columns": ["skill_id", "skill_name", "skill_category"]
+    },
+    {
+      "name": "dim_locations",
+      "role": "Dimension",
+      "primary_key": "location_id",
+      "columns": ["location_id", "city", "country", "region", "cost_index"]
+    },
+    {
+      "name": "dim_companies",
+      "role": "Dimension",
+      "primary_key": "company_id",
+      "columns": ["company_id", "company_name", "industry", "company_size"]
+    },
+    {
+      "name": "dim_date",
+      "role": "Date Dimension",
+      "primary_key": "date_key",
+      "columns": ["date_key", "year", "quarter", "month", "month_name", "year_month"]
+    }
+  ],
+  "relationships": [
+    { "from": "fact_job_postings.posted_date", "to": "dim_date.date_key", "cardinality": "Many-to-One (*:1)", "cross_filter": "Single" },
+    { "from": "fact_job_postings.location_id", "to": "dim_locations.location_id", "cardinality": "Many-to-One (*:1)", "cross_filter": "Single" },
+    { "from": "fact_job_postings.company_id", "to": "dim_companies.company_id", "cardinality": "Many-to-One (*:1)", "cross_filter": "Single" },
+    { "from": "bridge_job_skills.job_id", "to": "fact_job_postings.job_id", "cardinality": "Many-to-One (*:1)", "cross_filter": "Both (for Skill Slicing)" },
+    { "from": "bridge_job_skills.skill_id", "to": "dim_skills.skill_id", "cardinality": "Many-to-One (*:1)", "cross_filter": "Single" }
+  ]
+}
