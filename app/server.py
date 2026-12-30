@@ -286,8 +286,19 @@ async def salary_estimate_endpoint(request):
     return JSONResponse(result)
 
 
+def _load_sample_bytes(sample_key: str) -> tuple[bytes, str] | None:
+    if sample_key == "job_postings":
+        df_s = pd.read_csv(BASE_DIR / "powerbi" / "data" / "fact_job_postings.csv").head(600)
+        return df_s.to_csv(index=False).encode("utf-8"), "sample_data_analyst_jobs.csv"
+    if sample_key == "locations":
+        df_s = pd.read_csv(BASE_DIR / "powerbi" / "data" / "dim_locations.csv")
+        return df_s.to_csv(index=False).encode("utf-8"), "sample_locations_cost_index.csv"
+    return None
+
+
 async def csv_analyze_endpoint(request):
     content_type = request.headers.get("content-type", "")
+    sample_key = None
     if "multipart/form-data" in content_type:
         form = await request.form()
         upload = form.get("file")
@@ -298,16 +309,10 @@ async def csv_analyze_endpoint(request):
     else:
         body = await request.json()
         sample_key = body.get("sample")
-        if sample_key == "job_postings":
-            df_s = pd.read_csv(BASE_DIR / "powerbi" / "data" / "fact_job_postings.csv").head(600)
-            raw_bytes = df_s.to_csv(index=False).encode("utf-8")
-            name = "sample_data_analyst_jobs.csv"
-        elif sample_key == "locations":
-            df_s = pd.read_csv(BASE_DIR / "powerbi" / "data" / "dim_locations.csv")
-            raw_bytes = df_s.to_csv(index=False).encode("utf-8")
-            name = "sample_locations_cost_index.csv"
-        else:
+        loaded = _load_sample_bytes(sample_key)
+        if loaded is None:
             return JSONResponse({"error": "Provide a CSV upload or valid sample key."}, status_code=400)
+        raw_bytes, name = loaded
 
     try:
         profile, clean_df = profile_and_clean_csv(raw_bytes, name)
@@ -315,18 +320,32 @@ async def csv_analyze_endpoint(request):
         return JSONResponse({"error": f"Failed to parse CSV: {exc}"}, status_code=400)
 
     _CSV_SESSION["latest"] = clean_df
+    if sample_key is None and len(clean_df) <= 3000:
+        profile["cleaned_csv"] = clean_df.to_csv(index=False)
+    profile["sample_key"] = sample_key
     return JSONResponse(profile)
 
 
 async def csv_sql_endpoint(request):
-    if "latest" not in _CSV_SESSION:
-        return JSONResponse({"error": "Upload or load a CSV dataset first."}, status_code=400)
     body = await request.json()
     sql = body.get("sql", "")
     if FORBIDDEN_SQL_PATTERN.search(sql):
         return JSONResponse({"error": "Only read-only SELECT or WITH queries are permitted."}, status_code=400)
+
+    target_df = _CSV_SESSION.get("latest")
+    if target_df is None:
+        if body.get("sample_key"):
+            loaded = _load_sample_bytes(body["sample_key"])
+            if loaded is not None:
+                _, target_df = profile_and_clean_csv(loaded[0], loaded[1])
+        elif body.get("csv_text"):
+            target_df = pd.read_csv(io.StringIO(body["csv_text"]))
+
+    if target_df is None:
+        return JSONResponse({"error": "Upload or load a CSV dataset first."}, status_code=400)
+
     try:
-        res = query_dataframe_sql(_CSV_SESSION["latest"], sql)
+        res = query_dataframe_sql(target_df, sql)
     except Exception as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
     return JSONResponse(res)

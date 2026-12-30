@@ -3,6 +3,7 @@ const fmtUSD = (v) =>
 const fmtNum = (v) => new Intl.NumberFormat("en-US").format(v || 0);
 
 let lastSqlResult = { columns: [], rows: [] };
+let lastCsvState = { sampleKey: null, cleanedCsv: null };
 let selectedEstimatorSkills = new Set(["SQL", "Python", "Power BI"]);
 
 function switchTab(tabId) {
@@ -264,10 +265,24 @@ function renderCsvProfile(p) {
     `;
   }).join("");
 
+  lastCsvState = { sampleKey: p.sample_key || null, cleanedCsv: p.cleaned_csv || null };
   document.getElementById("csv-dax-out").textContent = p.generated_dax;
   document.getElementById("csv-sql-editor").value = p.suggested_sql;
   runCsvSql();
 }
+
+document.getElementById("download-cleaned-csv-btn").addEventListener("click", (e) => {
+  if (lastCsvState.cleanedCsv) {
+    e.preventDefault();
+    const blob = new Blob([lastCsvState.cleanedCsv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cleaned_powerbi_ready.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+});
 
 async function analyzeSampleCsv(sampleKey) {
   try {
@@ -314,7 +329,11 @@ async function runCsvSql() {
     const res = await fetchJSON("/api/csv/sql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sql: document.getElementById("csv-sql-editor").value }),
+      body: JSON.stringify({
+        sql: document.getElementById("csv-sql-editor").value,
+        sample_key: lastCsvState.sampleKey,
+        csv_text: lastCsvState.cleanedCsv,
+      }),
     });
     document.querySelector("#csv-sql-results thead").innerHTML = `<tr>${res.columns.map((c) => `<th>${c}</th>`).join("")}</tr>`;
     document.querySelector("#csv-sql-results tbody").innerHTML = res.rows.map((r) => `<tr>${r.map((v) => `<td>${v ?? "NULL"}</td>`).join("")}</tr>`).join("");
